@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adapt</title>
+    <link rel="stylesheet" href="adapt-ui.css" />
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="mode-pill">
+    <!-- Pill: the only thing visible while collapsed. -->
+    <button id="pill" type="button" title="Adapt (Ctrl+Shift+M)">
+      <span class="dot" id="pill-dot"></span>
+      <span id="pill-text">Mods</span>
+      <span class="rec-badge" id="pill-rec" hidden>REC</span>
+    </button>
+
+    <!-- Banner strip (Autodarts view is pushed down while it is visible). -->
+    <div id="banner" hidden>
+      <span class="banner-icon" aria-hidden="true">⚠️</span>
+      <span class="banner-text" id="banner-text"></span>
+      <span class="banner-hash" id="banner-hash"></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-amber" id="banner-reenable">Turn mods back on</button>
+      <button type="button" class="btn btn-ghost-dark" id="banner-open">Show mods</button>
+      <button type="button" class="a-btn a-btn-primary a-btn-sm" id="banner-link-open">Open lobby</button>
+      <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="banner-link-dismiss">Not now</button>
+      <button type="button" class="a-btn a-btn-sm" id="banner-notice-ok">OK</button>
+    </div>
+
+    <!-- Above a mod page shown in the window: the way back, and what it is. -->
+    <div id="pagebar" hidden>
+      <button type="button" class="pagebar-back" id="pagebar-back">← Back to Autodarts</button>
+      <span class="pagebar-title"><strong id="pagebar-title"></strong><span class="pagebar-mod" id="pagebar-mod"></span></span>
+      <span class="spacer"></span>
+      <button type="button" class="pagebar-menu" id="pagebar-menu" title="Adapt menu (Ctrl+Shift+M)">Adapt menu</button>
+    </div>
+
+    <div id="backdrop" hidden></div>
+
+    <aside id="drawer" hidden aria-label="Adapt">
+      <header class="drawer-head">
+        <div class="brand"><img class="brand-mark" src="mark.svg" alt="" width="18" height="17" /> Adapt</div>
+        <nav class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="home" class="tab">Home</button>
+          <button type="button" role="tab" data-tab="mods" class="tab">Mods</button>
+          <button type="button" role="tab" data-tab="displays" class="tab">Displays</button>
+          <button type="button" role="tab" data-tab="settings" class="tab">Settings</button>
+          <button type="button" role="tab" data-tab="dev" class="tab tab-dev" id="tab-dev" hidden>Developer</button>
+        </nav>
+        <button type="button" class="icon-btn" id="drawer-close" title="Close (Esc)">✕</button>
+      </header>
+      <!-- Kiosk mode is never a lock: the way out is on every tab of this menu. -->
+      <div class="kiosk-bar" id="kiosk-bar" hidden>
+        <span>Kiosk mode: Adapt stays fullscreen and in front of other windows.</span>
+        <span class="a-spacer"></span>
+        <button type="button" class="a-btn a-btn-sm a-btn-primary" id="kiosk-exit">Exit kiosk mode</button>
+      </div>
+
+      <!-- HOME -->
+      <section class="panel" data-panel="home">
+        <div class="a-card status-card">
+          <div class="status-line"><span class="a-dot" id="home-dot"></span><strong id="home-status">Starting…</strong></div>
+          <div class="a-muted" id="home-sub"></div>
+        </div>
+        <div class="a-banner a-banner-warn" id="home-paused" hidden>
+          <span id="home-paused-text"></span>
+          <span class="a-spacer"></span>
+          <button type="button" class="a-btn a-btn-sm" id="home-reenable">Turn mods back on</button>
+        </div>
+        <div class="a-card" id="link-card">
+          <h3 class="a-section-title">Open an Autodarts link</h3>
+          <form class="link-form" id="link-form">
+            <input type="text" id="link-input" class="a-input" placeholder="play.autodarts.com/lobby/…" autocomplete="off" spellcheck="false" aria-label="Autodarts link" />
+            <button type="button" class="a-btn" id="link-paste">Paste</button>
+            <button type="submit" class="a-btn a-btn-primary">Open</button>
+          </form>
+          <p class="a-hint">For a link someone shared with you, like a private lobby. Ctrl+L brings you here.</p>
+          <label class="a-switch"><input type="checkbox" role="switch" id="clipboard-links" /><span>When I copy a lobby link and come back to Adapt, offer to open it</span></label>
+        </div>
+        <div class="home-section">
+          <h3 class="a-section-title">Match</h3>
+          <div class="match-card" id="match-card" hidden></div>
+          <div class="a-empty" id="match-empty">
+            <div class="a-title">No match running</div>
+            <div>Start a match in Autodarts — your mods react automatically.</div>
+          </div>
+        </div>
+        <div class="home-section">
+          <div class="a-card-head"><h3 class="a-section-title">Your mods</h3><button type="button" class="a-btn a-btn-ghost a-btn-sm" id="home-manage">Manage mods</button></div>
+          <ul class="a-list home-mods" id="home-mods"></ul>
+        </div>
+      </section>
+
+      <!-- MODS -->
+      <section class="panel" data-panel="mods">
+        <div class="a-banner a-banner-warn" id="mods-paused" hidden>
+          <span><strong>Mods are paused.</strong> <span id="mods-paused-text"></span></span>
+          <span class="a-spacer"></span>
+          <button type="button" class="a-btn a-btn-sm" id="mods-reenable">Turn mods back on</button>
+        </div>
+        <div class="a-banner" id="mods-safe" hidden><strong>Safe mode.</strong> All mods are off for this session.</div>
+        <div class="a-banner a-banner-bad" id="mods-hostfail" hidden><strong>Mods keep crashing.</strong> They are off until you restart Adapt.</div>
+        <div class="dropzone" id="dropzone" aria-describedby="dz-text">
+          <div class="dz-idle">
+            <span class="dz-icon" aria-hidden="true">⤓</span>
+            <div class="dz-text" id="dz-text">
+              <div class="a-title">Install a mod</div>
+              <div class="a-hint">Drop a mod’s <strong>.zip</strong> file or folder here — or choose it:</div>
+            </div>
+            <div class="a-row dz-buttons">
+              <button type="button" class="a-btn a-btn-primary a-btn-sm" id="install-file">Choose file…</button>
+              <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="install-folder">Folder…</button>
+            </div>
+          </div>
+          <div class="dz-over"><span class="dz-icon" aria-hidden="true">⤓</span> Drop to install</div>
+          <div class="dz-busy a-loading"><span class="a-spinner" aria-hidden="true"></span><span>Installing…</span></div>
+        </div>
+        <div class="a-row mods-links a-hint">
+          <span>Only install mods from people you trust. Adapt mods don’t build their own statistics or offer Autodarts Plus features.</span>
+          <span class="a-spacer"></span>
+          <button type="button" class="link-btn" id="mods-folder">Open mods folder</button>
+          <button type="button" class="link-btn" id="mods-rescan">Reload</button>
+          <button type="button" class="link-btn" id="mods-disable-all">Turn all off</button>
+        </div>
+        <ul id="mod-list" class="mod-list"></ul>
+        <div class="a-empty" id="mods-empty">
+          <div class="a-title">No mods installed</div>
+          <div>Drop a mod’s .zip file above to install it.</div>
+        </div>
+      </section>
+
+      <!-- DISPLAYS -->
+      <section class="panel" data-panel="displays">
+        <div class="status-row"><span class="a-badge" id="display-server-chip">Server</span><span class="a-hint" id="display-server-text"></span></div>
+        <ul id="display-list" class="mod-list"></ul>
+        <div class="a-empty" id="displays-empty">
+          <div class="a-title">No displays yet</div>
+          <div>Displays are pages mods show outside Adapt: a stream overlay, a scoreboard on a TV, a tablet by the board. Turn on a mod with one (like “Stream Scoreboard”) in the Mods tab.</div>
+        </div>
+        <div class="a-card a-card-quiet">
+          <div class="a-title">Where to show a display</div>
+          <ul class="steps">
+            <li><strong>In OBS:</strong> click <strong>Copy URL</strong>, then in OBS <strong>Sources → + → Browser</strong> and paste it. Use the size shown on the card.</li>
+            <li><strong>On a TV, tablet or another computer:</strong> turn on <strong>Allow other devices on my network</strong> below, then open the network URL in that device’s browser.</li>
+            <li><strong>On this computer:</strong> <strong>Open in window</strong>, for example on a second monitor.</li>
+          </ul>
+          <p class="a-hint">Links keep working after restarts.</p>
+        </div>
+        <div class="a-card a-card-quiet">
+          <div class="a-title">Display server</div>
+          <div class="a-row">
+            <label class="a-label" for="display-port">Port</label>
+            <input type="number" id="display-port" min="1024" max="65535" class="a-input num-input" />
+            <button type="button" class="a-btn a-btn-sm" id="display-port-save">Save</button>
+          </div>
+          <label class="a-check"><input type="checkbox" id="display-lan" /><span>Allow other devices on my network<span class="a-hint">For example a TV, a tablet by the board or a streaming PC. Network links contain an access code.</span></span></label>
+          <div class="a-row" id="display-lan-row" hidden>
+            <span class="a-hint">Anyone with a network link can view the display.</span>
+            <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="display-token">Make new links</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="panel" data-panel="settings">
+        <div class="a-card">
+          <h3 class="a-section-title">You in Autodarts</h3>
+          <div class="a-row">
+            <span id="self-text"></span>
+            <span class="a-spacer"></span>
+            <select id="self-select" class="a-select self-select" title="Pick yourself from the players of the current match"></select>
+            <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="self-auto">Detect automatically</button>
+          </div>
+          <p class="a-hint">Mods use this for “your turn” and to show or hide names. It comes from your Autodarts session (your username only, never your password).</p>
+        </div>
+
+        <div class="a-card">
+          <h3 class="a-section-title">Window</h3>
+          <div class="a-field">
+            <label class="a-label" for="pill-corner">Adapt button</label>
+            <select id="pill-corner" class="a-select">
+              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right">Bottom right</option>
+              <option value="top-left">Top left</option>
+              <option value="top-right">Top right</option>
+            </select>
+          </div>
+          <div class="a-row">
+            <button type="button" class="a-btn" id="fullscreen">Fullscreen</button>
+            <button type="button" class="a-btn" id="kiosk-toggle">Kiosk mode</button>
+            <button type="button" class="a-btn a-btn-ghost" id="reload">Reload Autodarts</button>
+          </div>
+          <div class="a-field">
+            <label class="a-label" for="start-mode">When Adapt starts</label>
+            <select id="start-mode" class="a-select">
+              <option value="window">Open as I left it</option>
+              <option value="fullscreen">Open fullscreen</option>
+              <option value="kiosk">Open in kiosk mode</option>
+            </select>
+          </div>
+          <div class="a-row">
+            <label class="a-switch"><input type="checkbox" role="switch" id="autostart" /><span>Start Adapt when I log in</span></label>
+          </div>
+          <p class="a-hint" id="autostart-detail" hidden></p>
+          <p class="a-hint">Kiosk mode is for a computer at the board: Adapt fills the screen and stays in front of other windows. It locks nothing. The Adapt button and Ctrl+Shift+M still open this menu, where you can leave kiosk mode, and closing Adapt works as usual (Alt+F4, ⌘Q on a Mac).</p>
+          <p class="a-hint">Shortcuts: Ctrl+Shift+M opens this menu · F11 fullscreen · F5 reload · Ctrl + / − / 0 zoom</p>
+        </div>
+
+        <div class="a-card">
+          <h3 class="a-section-title">Account</h3>
+          <div class="a-row">
+            <button type="button" class="a-btn a-btn-danger" id="sign-out">Sign out of Autodarts</button>
+          </div>
+          <p class="a-hint">Signs you out in Adapt and forgets saved permissions (camera, microphone).</p>
+          <div id="keyring-block" hidden>
+            <div class="a-row">
+              <label class="a-switch"><input type="checkbox" role="switch" id="keyring-skip" /><span>Don’t ask for the keyring</span></label>
+            </div>
+            <p class="a-hint">For computers that log in without a password, where the keyring asks for its password every time Adapt starts. Your Autodarts sign-in is then saved with a key built into Adapt instead of your keyring, so anyone who can read your files could use your account. Changing this restarts Adapt and asks you to sign in again.</p>
+            <p class="a-hint" id="keyring-detail" hidden></p>
+          </div>
+        </div>
+
+        <div class="a-card" id="stats-card">
+          <h3 class="a-section-title">Your Autodarts stats</h3>
+          <p class="a-hint">Mods with the “stats” permission can show your stats exactly as your Autodarts Statistics page shows them, e.g. your average in a stream display. Adapt never works out statistics of its own.</p>
+          <div class="status-line"><span class="a-dot" id="stats-dot"></span><span id="stats-status"></span></div>
+          <div class="a-row">
+            <label class="a-switch"><input type="checkbox" role="switch" id="stats-refresh" /><span>Keep them up to date while a mod uses them</span></label>
+          </div>
+          <div class="a-field">
+            <label class="a-label" for="stats-interval">Also check in the background, for games played elsewhere</label>
+            <select id="stats-interval" class="a-select">
+              <option value="0">never, only after my matches</option>
+              <option value="15">every 15 minutes</option>
+              <option value="30">every 30 minutes</option>
+              <option value="60">every hour</option>
+              <option value="120">every 2 hours</option>
+            </select>
+          </div>
+          <p class="a-hint" id="stats-detail"></p>
+          <p class="a-hint">After a match you play in Adapt, Adapt updates that game mode’s stats, once at least 15 minutes have passed since its last update. Never during a match, and never two requests at once. Adapt asks for exactly what your Statistics page loads, using the page’s sign-in, which is kept in memory only and goes nowhere but Autodarts.</p>
+          <div class="a-row">
+            <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="stats-clear">Forget cached stats</button>
+          </div>
+        </div>
+
+        <div class="a-card" id="backup-card">
+          <h3 class="a-section-title">Backup &amp; restore</h3>
+          <p class="a-hint">Save your setup to a file: to keep it safe, to move it to another computer, or to share it.</p>
+          <div class="backup-parts">
+            <label class="a-check"><input type="checkbox" id="bk-settings" checked /><span>Adapt settings</span></label>
+            <label class="a-check"><input type="checkbox" id="bk-setup" checked /><span>Mod setup and data <span class="a-hint">e.g. your lights and scoreboard look</span></span></label>
+            <label class="a-check"><input type="checkbox" id="bk-files" /><span><span id="bk-files-label">Mods you installed</span> <span class="a-hint" id="bk-files-hint"></span></span></label>
+          </div>
+          <div class="a-row">
+            <button type="button" class="a-btn a-btn-primary" id="backup-save">Save backup…</button>
+            <button type="button" class="a-btn" id="backup-restore">Restore from backup…</button>
+          </div>
+          <p class="a-hint">Never included: your Autodarts sign-in, recordings and logs. Mod setups can contain details like the network addresses of your lights — keep that in mind when sharing.</p>
+        </div>
+
+        <div class="a-card">
+          <h3 class="a-section-title">Advanced</h3>
+          <label class="a-switch"><input type="checkbox" role="switch" id="devtools-toggle" /><span>Show developer tools</span></label>
+          <p class="a-hint">Live game events, recordings, mod console and diagnostics — for mod authors and troubleshooting.</p>
+          <dl class="kv" id="about-kv"></dl>
+          <div class="a-row">
+            <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="open-data">Open data folder</button>
+            <button type="button" class="a-btn a-btn-ghost a-btn-sm" id="open-logs">Open logs</button>
+          </div>
+          <div class="a-banner a-banner-warn" id="config-recovered" hidden>Your settings file was unreadable and has been reset. A backup was kept in the data folder.</div>
+        </div>
+      </section>
+
+      <!-- DEVELOPER -->
+      <section class="panel" data-panel="dev">
+        <div class="a-tabs dev-tabs" role="tablist">
+          <button type="button" data-devtab="live" aria-selected="true">Live events</button>
+          <button type="button" data-devtab="console">Mod console</button>
+          <button type="button" data-devtab="diag">Diagnostics</button>
+        </div>
+
+        <!-- live events -->
+        <div class="devpane" data-devpane="live">
+          <div class="status-row">
+            <span class="chip" id="cdp-chip">CDP</span>
+            <span class="chip" id="parser-chip" title="How well Adapt understands Autodarts' messages">Parser</span>
+            <span class="muted" id="socket-summary"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="copy-failures" hidden>Copy failing frames</button>
+          </div>
+          <details class="sockets">
+            <summary>Sockets</summary>
+            <ul id="socket-list" class="plain-list"></ul>
+            <p class="muted small" id="ignored-hosts"></p>
+          </details>
+          <div class="toolbar">
+            <button type="button" class="btn" id="rec-toggle">● Start recording</button>
+            <span class="muted small" id="rec-info"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost" id="rec-folder">Recordings folder</button>
+          </div>
+          <div class="seg" role="tablist" aria-label="Live view">
+            <button type="button" role="tab" data-view="events">Events</button>
+            <button type="button" role="tab" data-view="raw">Raw frames</button>
+          </div>
+          <div id="events-view">
+            <ol id="event-list" class="events"></ol>
+            <p class="empty" id="events-empty">No game events yet. Start a match in Autodarts — throws, turns, busts and takeouts appear here.</p>
+          </div>
+          <div id="raw-view">
+            <div class="toolbar">
+              <input id="frame-filter" type="search" placeholder="Filter frames" title="Matches text in the URL or payload" aria-label="Filter frames by text in the URL or payload" spellcheck="false" />
+              <select id="copy-count" title="How many frames to copy">
+                <option value="1">last 1</option>
+                <option value="5">last 5</option>
+                <option value="20">last 20</option>
+              </select>
+              <button type="button" class="btn" id="copy-frames">Copy sample raw WS frame</button>
+            </div>
+            <div class="toolbar small">
+              <label class="check"><input type="checkbox" id="pause-view" /> Pause view</label>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-frames">Clear</button>
+              <span class="muted" id="frame-count"></span>
+            </div>
+            <ol id="frame-list" class="frames"></ol>
+            <p class="empty" id="frames-empty">No WebSocket frames yet. Open a board or match in Autodarts to see live traffic.</p>
+          </div>
+        </div>
+
+        <!-- mod console -->
+        <div class="devpane" data-devpane="console" hidden>
+          <div class="toolbar">
+            <select id="console-filter" title="Show logs of"><option value="">All mods</option></select>
+            <label class="check small"><input type="checkbox" id="console-errors" /> Errors only</label>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="console-copy">Copy</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="console-clear">Clear</button>
+          </div>
+          <ol id="console-list" class="console"></ol>
+          <p class="empty" id="console-empty">No mod output yet.</p>
+        </div>
+
+        <!-- diagnostics -->
+        <div class="devpane" data-devpane="diag" hidden>
+          <h4>Autodarts version</h4>
+          <dl class="kv" id="frontend-kv"></dl>
+          <div class="toolbar">
+            <button type="button" class="btn" id="simulate">Simulate frontend update</button>
+            <button type="button" class="btn" id="app-reenable" hidden>Re-enable mods</button>
+          </div>
+          <h4>For mod authors</h4>
+          <div class="toolbar">
+            <button type="button" class="btn" id="open-uikit">Open UI kit gallery</button>
+            <span class="muted small">Shared buttons, switches, sliders… for mod pages.</span>
+          </div>
+          <h4>Navigation log <span class="muted small">(login hosts &amp; blocked links)</span></h4>
+          <ol id="nav-log" class="log"></ol>
+          <h4>Permission log</h4>
+          <ol id="perm-log" class="log"></ol>
+        </div>
+      </section>
+    </aside>
+
+    <div id="toast" role="status" hidden></div>
+    <script src="ui.js"></script>
+  </body>
+</html>

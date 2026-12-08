@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adapt UI kit</title>
+    <link rel="stylesheet" href="/adapt/ui.css" />
+    <style>
+      .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+      .demo pre { margin: 0; padding: 12px; border-radius: 10px; background: var(--a-bg); border: 1px solid var(--a-border); overflow: auto; font: 12px/1.5 var(--a-mono); color: var(--a-muted); white-space: pre-wrap; }
+      @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body class="a-page">
+    <header class="a-topbar">
+      <div>
+        <h1>Adapt UI kit</h1>
+        <p>Shared components for mod pages. Include <span class="a-code">/adapt/ui.css</span> (and optionally <span class="a-code">/adapt/ui.js</span>), use what you like, build the rest yourself.</p>
+      </div>
+    </header>
+    <main class="a-main" id="gallery"></main>
+    <script src="/adapt/ui.js"></script>
+    <script src="/adapt/board.js"></script>
+    <script src="/adapt/ui-kit.js"></script>
+  </body>
+</html>

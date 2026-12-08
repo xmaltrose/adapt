@@ -1,0 +1,15 @@
+{
+  "id": "stream-scoreboard",
+  "name": "Stream Scoreboard",
+  "version": "2.1.0",
+  "sdkVersion": 1,
+  "author": "Adapt",
+  "description": "Broadcast-style scoreboard for your stream (OBS) or a TV: names, remaining scores, legs/sets, averages, the current turn and an optional event bar. Fully restylable.",
+  "permissions": ["events", "display", "storage"],
+  "displays": [
+    { "id": "scoreboard", "entry": "displays/scoreboard.html", "title": "Scoreboard", "width": 900, "height": 300, "transparent": true }
+  ],
+  "pages": [
+    { "id": "config", "entry": "pages/config.html", "title": "Configure scoreboard", "width": 1240, "height": 860 }
+  ]
+}

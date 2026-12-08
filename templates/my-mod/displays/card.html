@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My Mod</title>
+    <link rel="stylesheet" href="card.css" />
+  </head>
+  <body>
+    <!--
+      Use it in OBS as a Browser source (Adapt → Displays → Copy URL), in a window, or on a TV or tablet.
+      URL options: ?demo=1 shows sample data, to place it in OBS without a match. ?board=0 hides the dartboard.
+    -->
+    <div id="root" hidden>
+      <div class="board" id="board"></div>
+      <div class="info">
+      <div class="celebration" id="celebration" hidden></div>
+      <div class="row">
+        <span class="label">Last turn</span>
+        <span class="value" id="last-turn">–</span>
+      </div>
+      <div class="row" id="average-row" hidden>
+        <span class="label" id="average-label"></span>
+        <span class="value" id="average"></span>
+      </div>
+      </div>
+    </div>
+    <script src="/adapt/client.js"></script>
+    <script src="/adapt/board.js"></script>
+    <script src="card.js"></script>
+  </body>
+</html>

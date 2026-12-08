@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WLED Live Effects</title>
+    <link rel="stylesheet" href="/adapt/ui.css" />
+    <link rel="stylesheet" href="config.css" />
+  </head>
+  <body class="a-page">
+    <header class="topbar">
+      <div>
+        <h1>WLED Live Effects</h1>
+        <p class="sub">Pick what your lights do when something happens on the board.</p>
+      </div>
+      <span id="save-state" class="save-state" aria-live="polite"></span>
+    </header>
+
+    <main>
+      <div id="fatal" class="banner bad" hidden></div>
+      <div id="page-loading" class="a-loading a-loading-block"><span class="a-spinner a-spinner-lg" aria-hidden="true"></span><span>Loading your settings…</span></div>
+
+      <section class="card" aria-labelledby="h-devices" data-after-load hidden>
+        <div class="card-head">
+          <h2 id="h-devices">Devices</h2>
+          <button type="button" class="a-btn" id="discover">Find devices</button>
+        </div>
+        <ul id="devices" class="devices"></ul>
+        <ul id="found" class="found" hidden></ul>
+        <form id="add-device" class="row">
+          <input class="a-input" id="add-host" type="text" placeholder="IP address or hostname, e.g. 192.168.1.50" spellcheck="false" autocomplete="off" />
+          <button type="submit" class="a-btn">Add</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="h-idle" data-after-load hidden>
+        <div class="card-head">
+          <h2 id="h-idle">Idle look &amp; timing</h2>
+          <button type="button" class="a-btn a-btn-sm a-btn-ghost" id="idle-apply">Apply idle now</button>
+        </div>
+        <p class="muted small" id="self-hint"></p>
+        <div id="idle-rows"></div>
+        <div class="group-title">Per player <span class="muted">(matched by name, wins over “your/opponent's turn”)</span></div>
+        <div id="player-rows"></div>
+        <datalist id="player-names"></datalist>
+        <div><button type="button" class="a-btn a-btn-sm" id="add-player">Add player look</button></div>
+        <div class="row settings-row">
+          <label for="revert">Back to idle after</label>
+          <input class="a-input" id="revert" type="number" min="0" max="600" step="0.5" class="num" /> <span class="muted">seconds (0 = stay on the effect)</span>
+        </div>
+        <label class="a-check"><input type="checkbox" id="instant" /> Instant switching (no WLED fade between looks)</label>
+        <label class="a-check"><input type="checkbox" id="takeout-hold" /> Keep the takeout look until the next player is up</label>
+        <p class="muted small indent">It ends as soon as the next player is up (or you throw again after pulling darts mid-turn). If a takeout gets stuck, the look stays on so you notice. Outside a match it uses the normal “back to idle” time.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-effects" data-after-load hidden>
+        <div class="card-head"><h2 id="h-effects">Effects</h2><span class="muted small">The most specific effect wins: a bull uses “Bull” if set, otherwise “Any dart”.</span></div>
+        <div id="effects"></div>
+      </section>
+    </main>
+
+    <dialog id="editor" aria-labelledby="ed-title">
+      <div class="editor">
+        <header class="ed-head">
+          <h2 id="ed-title">Effect</h2>
+          <nav class="tabs" role="tablist">
+            <button type="button" role="tab" data-tab="preset">Preset</button>
+            <button type="button" role="tab" data-tab="color">Colour</button>
+            <button type="button" role="tab" data-tab="effect">Effect</button>
+            <button type="button" role="tab" data-tab="off">Off</button>
+          </nav>
+        </header>
+
+        <div class="ed-body">
+          <section class="tab-panel" data-panel="preset">
+            <input class="a-input" type="search" id="preset-search" placeholder="Search presets" spellcheck="false" />
+            <ul id="preset-list" class="pick-list"></ul>
+            <p class="muted small" id="preset-empty" hidden></p>
+          </section>
+
+          <section class="tab-panel" data-panel="color">
+            <div class="color-pane">
+              <input type="color" id="color-input" class="big-color" aria-label="Colour" />
+              <div>
+                <div id="swatches" class="swatches"></div>
+                <label class="slider"><span>Brightness</span><input type="range" id="color-bri" min="1" max="255" /><output id="color-bri-out"></output></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="effect">
+            <div class="fx-pane">
+              <div class="fx-list-wrap">
+                <input class="a-input" type="search" id="fx-search" placeholder="Search effects (e.g. rainbow)" spellcheck="false" />
+                <label class="a-check small"><input type="checkbox" id="fx-2d" /> Show 2D-only effects</label>
+                <ul id="fx-list" class="pick-list"></ul>
+              </div>
+              <div class="fx-controls" id="fx-controls"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="off">
+            <p>Turns the lights off. They come back with the next effect or the idle look.</p>
+          </section>
+        </div>
+
+        <footer class="ed-foot">
+          <label class="hold" id="hold-wrap">Show for <input class="a-input" type="number" id="hold" min="0" max="600" step="0.5" class="num" placeholder="default" /> s</label>
+          <label class="a-check small"><input type="checkbox" id="live" /> Live preview</label>
+          <span class="spacer"></span>
+          <button type="button" class="a-btn a-btn-ghost" id="ed-clear">Remove</button>
+          <button type="button" class="a-btn" id="ed-preview">Preview on lights</button>
+          <button type="button" class="a-btn a-btn-ghost" id="ed-cancel">Cancel</button>
+          <button type="button" class="a-btn a-btn-primary" id="ed-save">Use this</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script src="/adapt/page.js"></script>
+    <script src="config.js"></script>
+  </body>
+</html>

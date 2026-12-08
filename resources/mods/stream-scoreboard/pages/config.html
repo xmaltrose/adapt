@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stream Scoreboard</title>
+    <link rel="stylesheet" href="/display/stream-scoreboard/scoreboard.css" />
+    <link rel="stylesheet" href="/adapt/ui.css" />
+    <link rel="stylesheet" href="config.css" />
+  </head>
+  <body class="a-page">
+    <header class="topbar">
+      <div>
+        <h1>Stream Scoreboard</h1>
+        <p class="sub">Changes show up in OBS, on TVs and in windows right away.</p>
+      </div>
+      <div class="top-actions">
+        <span id="save-state" class="save-state" aria-live="polite"></span>
+        <button type="button" class="a-btn a-btn-ghost" id="reset">Reset to defaults</button>
+      </div>
+    </header>
+    <div id="fatal" class="banner bad" hidden></div>
+    <div class="layout">
+      <aside class="controls" id="controls"></aside>
+      <section class="preview-pane" aria-label="Preview">
+        <div class="preview-bar">
+          <div class="a-seg" id="bg-seg" role="group" aria-label="Preview background">
+            <button type="button" data-bg="checker">Checker</button>
+            <button type="button" data-bg="dark">Dark</button>
+            <button type="button" data-bg="light">Light</button>
+            <button type="button" data-bg="green">Green</button>
+          </div>
+          <div class="a-seg" id="state-seg" role="group" aria-label="Preview state">
+            <button type="button" data-state="p1">Player 1 to throw</button>
+            <button type="button" data-state="p2">Player 2 to throw</button>
+            <button type="button" data-state="final">Finished</button>
+          </div>
+          <div class="a-seg" role="group" aria-label="Preview effects">
+            <button type="button" id="fx-180">180 flash</button>
+            <button type="button" id="fx-bust">Bust flash</button>
+          </div>
+        </div>
+        <div class="stage bg-checker" id="stage"><div id="preview"></div></div>
+        <p class="muted small">Tip: different OBS scenes can still override the look with URL options, e.g. <code>?theme=light&amp;scale=1.5</code>.</p>
+      </section>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script src="/adapt/page.js"></script>
+    <script src="/display/stream-scoreboard/render.js"></script>
+    <script src="config.js"></script>
+  </body>
+</html>

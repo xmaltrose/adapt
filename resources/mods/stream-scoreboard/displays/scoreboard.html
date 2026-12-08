@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Scoreboard</title>
+    <link rel="stylesheet" href="scoreboard.css" />
+    <style>
+      html, body { margin: 0; background: transparent; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <!--
+      The look is configured in Adapt → Mods → Stream Scoreboard → Configure scoreboard.
+      URL options still override it (append to the OBS URL):
+        ?theme=dark|light|broadcast|neon|minimal   ?scale=1.25   ?accent=00c2a8   ?averages=0   ?demo=1
+    -->
+    <div id="root"></div>
+    <script src="/adapt/client.js"></script>
+    <script src="render.js"></script>
+    <script src="scoreboard.js"></script>
+  </body>
+</html>

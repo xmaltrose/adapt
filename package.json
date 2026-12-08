@@ -1,0 +1,39 @@
+{
+  "name": "adapt",
+  "productName": "Adapt",
+  "version": "0.1.0",
+  "description": "Moddable desktop wrapper for Autodarts",
+  "homepage": "https://github.com/xmaltrose/adapt",
+  "desktopName": "adapt.desktop",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Adapt contributors",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "dev": "node scripts/build.mjs && electron . --dev",
+    "start": "electron .",
+    "smoke": "node scripts/build.mjs && electron . --smoke-test",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test",
+    "dist": "node scripts/build.mjs && electron-builder",
+    "dist:linux": "node scripts/build.mjs && electron-builder --linux",
+    "dist:win": "node scripts/build.mjs && electron-builder --win",
+    "dist:mac": "node scripts/build.mjs && electron-builder --mac",
+    "fix:electron": "node --experimental-require-module node_modules/electron/install.js",
+    "check-mod": "node scripts/build.mjs && electron . --check-mod",
+    "icons": "sh scripts/build-icons.sh"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "bonjour-service": "1.3.0",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12"
+  }
+}

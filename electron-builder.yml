@@ -1,0 +1,62 @@
+appId: app.adapt.desktop
+productName: Adapt
+copyright: Adapt contributors
+directories:
+  output: release
+  buildResources: build
+icon: build/icon.png
+files:
+  - dist/**/*
+  - "!dist/**/*.map"
+  - package.json
+asar: true
+# Double-clicking a .adaptmod file opens Adapt's install prompt (Windows/macOS installers, Linux .deb).
+fileAssociations:
+  - ext: adaptmod
+    name: Adapt mod
+    description: Mod for Adapt
+    mimeType: application/x-adaptmod
+    role: Viewer
+  - ext: adaptbackup
+    name: Adapt backup
+    description: Adapt backup
+    mimeType: application/x-adaptbackup
+    role: Viewer
+extraResources:
+  - from: resources/mods
+    to: mods
+  - from: test/fixtures/session-x01.jsonl
+    to: samples/session-x01.jsonl
+  - from: docs/MODMAKER.md
+    to: docs/MODMAKER.md
+# Hardening: no ELECTRON_RUN_AS_NODE / NODE_OPTIONS / --inspect abuse, encrypted cookies, asar integrity.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+linux:
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64, arm64]
+  category: Game
+  syncDesktopName: true
+  icon: build/icons
+  synopsis: Moddable desktop wrapper for Autodarts
+  maintainer: Adapt contributors <adapt@localhost>
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.games

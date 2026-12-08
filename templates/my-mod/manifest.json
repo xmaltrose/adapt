@@ -1,0 +1,27 @@
+{
+  "id": "my-mod",
+  "name": "My Mod",
+  "version": "0.1.0",
+  "sdkVersion": 1,
+  "author": "You",
+  "description": "Starter template: celebrates 180s on the mod card and on a display, and shows your average from Autodarts.",
+  "permissions": ["events", "storage", "display", "stats"],
+  "settingsSchema": [
+    { "key": "celebrate", "label": "Celebrate 180s", "type": "boolean", "default": true },
+    {
+      "key": "statsMode",
+      "label": "Average shown on the display",
+      "type": "select",
+      "default": "x01",
+      "options": [
+        { "value": "x01", "label": "X01 (3-dart average)" },
+        { "value": "cricket", "label": "Cricket (marks per round)" },
+        { "value": "off", "label": "Don't show" }
+      ],
+      "description": "From your Autodarts stats. It appears after you open Statistics in Autodarts once."
+    }
+  ],
+  "actions": [{ "id": "test", "label": "Test celebration" }],
+  "pages": [{ "id": "config", "entry": "pages/config.html", "title": "Configure" }],
+  "displays": [{ "id": "card", "entry": "displays/card.html", "title": "Card", "width": 560, "height": 200, "transparent": true }]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "wled-controller",
+  "name": "WLED Live Effects",
+  "version": "2.1.0",
+  "sdkVersion": 1,
+  "author": "Adapt",
+  "description": "Lights up your WLED strip on throws, 180s, busts, checkouts and takeouts — with your saved presets, solid colours or built-in WLED effects.",
+  "permissions": ["events", "wled", "storage"],
+  "pages": [
+    { "id": "config", "entry": "pages/config.html", "title": "Configure effects", "width": 1000, "height": 780 }
+  ]
+}
