@@ -64,7 +64,7 @@ reasoning behind each rule: [`docs/GUIDELINES.md`](docs/GUIDELINES.md).
 > ⚠️ **Early alpha.** Adapt is far from finished: expect bugs, missing pieces and breaking changes between versions.
 
 Installers for Windows, macOS, Ubuntu/Debian (.deb) and any other Linux (AppImage) are on the
-[Releases page](https://github.com/xmaltrose/adapt/releases). They aren't code-signed yet, so Windows and macOS will
+[Releases page](https://github.com/xmaltrose/adapt/releases). They are not codesigned, so Windows and macOS will
 warn you the first time; each release's notes explain how to get past that. Adapt is only tested on Linux: the
 Windows and macOS builds are made automatically but haven't been tried on real Windows or Mac machines, so reports
 from Windows and Mac users are especially welcome.

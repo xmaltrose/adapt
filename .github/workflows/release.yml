@@ -106,7 +106,7 @@ jobs:
           | **Ubuntu / Debian** | `Adapt-…-linux-….deb` (the `arm64` one only on ARM) |
           | **Any other Linux** | `Adapt-…-linux-….AppImage` (the `arm64` one only on ARM) |
 
-          ## The builds aren't signed yet
+          ## The builds are not codesigned
 
           - **Windows:** SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
           - **macOS:** the first launch is blocked. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal.

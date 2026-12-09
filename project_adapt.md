@@ -38,7 +38,7 @@ The goal is to make Autodarts **mod-able in a way that is easier to understand t
 ## 3. Tech Stack & Dependencies
 - **Runtime:** Electron — pin an exact current stable major at project start; Node.js LTS for tooling.
 - **Language:** TypeScript (`strict: true`).
-- **Build / Packaging:** `electron-vite` (or `tsc` + `esbuild`) for building; **`electron-builder`** for Win NSIS `.exe`, macOS `.dmg` (x64 + arm64; unsigned builds trigger Gatekeeper warnings — signing is a later concern), Linux `.AppImage` + `.deb` for **x64 and arm64**.
+- **Build / Packaging:** `electron-vite` (or `tsc` + `esbuild`) for building; **`electron-builder`** for Win NSIS `.exe`, macOS `.dmg` (x64 + arm64; the builds are not codesigned, so Gatekeeper and SmartScreen warn on first launch), Linux `.AppImage` + `.deb` for **x64 and arm64**.
 - **Shell/Drawer UI:** Plain TS + HTML/CSS (or Preact if it clearly saves effort). No heavy framework.
 - **Runtime deps (keep it to these):** `ws` (WLED WebSocket client), `bonjour-service` (mDNS `_wled._tcp` discovery). Persistence via a small typed JSON store in `app.getPath('userData')` with atomic writes (no `electron-store` needed).
 - **Testing:** `vitest` for parser, version guard and mod error boundary, using recorded JSONL frames as fixtures; optional Playwright `_electron` smoke test.
