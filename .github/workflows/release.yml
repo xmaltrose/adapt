@@ -1,0 +1,112 @@
+# Builds installers for Linux (AppImage + .deb), Windows (NSIS .exe) and macOS (.dmg), x64 and arm64.
+#
+# Push a tag like v0.1.0-alpha.1 → checks, builds, and publishes a GitHub *pre-release* with all files.
+# Run it by hand (Actions → Release → Run workflow) → builds only; the files are attached to the run.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($v)"; exit 1; }
+      - run: npm run check
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: --linux }
+          - { os: windows-latest, target: --win }
+          - { os: macos-latest, target: --mac }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # One run per architecture, so Windows gets two small installers instead of one combined one.
+      - name: Package x64
+        run: npx electron-builder ${{ matrix.target }} --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Package arm64
+        run: npx electron-builder ${{ matrix.target }} --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapt-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            release/*.AppImage
+            release/*.deb
+            release/*.exe
+            release/*.dmg
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: ls -la files
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          ⚠️ **Early alpha.** This is an early, unfinished state of Adapt: expect bugs, missing pieces and breaking changes between versions. Back up your settings (Settings → Backup) before updating.
+
+          ## Which file do I need?
+
+          | System | File |
+          |---|---|
+          | **Windows** (most PCs) | `Adapt-…-win-x64.exe` |
+          | Windows on ARM | `Adapt-…-win-arm64.exe` |
+          | **macOS**, Apple Silicon (M1 and later) | `Adapt-…-mac-arm64.dmg` |
+          | macOS, Intel | `Adapt-…-mac-x64.dmg` |
+          | **Ubuntu / Debian** | `Adapt-…-linux-….deb` (the `arm64` one only on ARM) |
+          | **Any other Linux** | `Adapt-…-linux-….AppImage` (the `arm64` one only on ARM) |
+
+          ## The builds aren't signed yet
+
+          - **Windows:** SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+          - **macOS:** the first time, right-click Adapt in Applications and choose **Open**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal.
+          - **AppImage:** make it executable (`chmod +x Adapt-*.AppImage`) and then run it.
+
+          Adapt is an unofficial hobby project and is not affiliated with Autodarts.
+          EOF
+          gh release create "$GITHUB_REF_NAME" files/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Adapt $GITHUB_REF_NAME (early alpha)" \
+            --notes-file notes.md \
+            --prerelease

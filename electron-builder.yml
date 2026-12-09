@@ -5,6 +5,8 @@ directories:
   output: release
   buildResources: build
 icon: build/icon.png
+# One clearly named file per OS and architecture, e.g. Adapt-0.1.0-alpha.1-win-x64.exe
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 files:
   - dist/**/*
   - "!dist/**/*.map"
@@ -60,3 +62,5 @@ mac:
     - target: dmg
       arch: [x64, arm64]
   category: public.app-category.games
+  # No Apple Developer ID yet: ad-hoc sign, so Apple Silicon Macs don't call the app "damaged".
+  identity: "-"

@@ -1,7 +1,7 @@
 {
   "name": "adapt",
   "productName": "Adapt",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
   "description": "Moddable desktop wrapper for Autodarts",
   "homepage": "https://github.com/xmaltrose/adapt",
   "desktopName": "adapt.desktop",

@@ -58,6 +58,24 @@ reasoning behind each rule: [`docs/GUIDELINES.md`](docs/GUIDELINES.md).
 
 **Status: Phase 2 (Steps 4–7) done.** Event parser, mod system, WLED controller and displays.
 
+## Download
+
+> ⚠️ **Early alpha.** Adapt is far from finished: expect bugs, missing pieces and breaking changes between versions.
+
+Installers for Windows, macOS, Ubuntu/Debian (.deb) and any other Linux (AppImage) are on the
+[Releases page](https://github.com/xmaltrose/adapt/releases). They aren't code-signed yet, so Windows and macOS will
+warn you the first time; each release's notes explain how to get past that.
+
+### Making a release
+
+Set `version` in `package.json` (e.g. `0.1.0-alpha.2`), commit, then tag and push:
+
+```bash
+git tag v0.1.0-alpha.2 && git push origin main v0.1.0-alpha.2
+```
+
+GitHub Actions runs the checks, builds every platform and publishes a pre-release.
+
 ## Setup
 
 ```bash
