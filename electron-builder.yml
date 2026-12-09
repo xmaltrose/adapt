@@ -56,6 +56,8 @@ win:
       arch: [x64, arm64]
 nsis:
   oneClick: false
+  # Separate x64 and arm64 installers only, not a third one containing both.
+  buildUniversalInstaller: false
   allowToChangeInstallationDirectory: true
 mac:
   target:
@@ -64,3 +66,5 @@ mac:
   category: public.app-category.games
   # No Apple Developer ID yet: ad-hoc sign, so Apple Silicon Macs don't call the app "damaged".
   identity: "-"
+  # Hardened runtime is only needed for notarization; with an ad-hoc signature it can stop the app from launching.
+  hardenedRuntime: false

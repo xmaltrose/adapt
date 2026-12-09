@@ -51,13 +51,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # One run per architecture, so Windows gets two small installers instead of one combined one.
-      - name: Package x64
-        run: npx electron-builder ${{ matrix.target }} --x64 --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Package arm64
-        run: npx electron-builder ${{ matrix.target }} --arm64 --publish never
+      # Architectures (x64 and arm64) come from electron-builder.yml.
+      - name: Package
+        run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v7
