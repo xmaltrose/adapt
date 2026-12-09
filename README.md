@@ -9,6 +9,7 @@
 <p align="center">
   <img alt="Platforms: Windows, macOS, Linux" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-3fb6a8?style=flat-square" />
   <img alt="Built with Electron and TypeScript" src="https://img.shields.io/badge/built%20with-Electron%20%2B%20TypeScript-2f343d?style=flat-square" />
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3fb6a8?style=flat-square" />
   <img alt="Hobby project, not affiliated with Autodarts" src="https://img.shields.io/badge/hobby%20project-not%20affiliated%20with%20Autodarts-e5483d?style=flat-square" />
 </p>
 
@@ -64,7 +65,12 @@ reasoning behind each rule: [`docs/GUIDELINES.md`](docs/GUIDELINES.md).
 
 Installers for Windows, macOS, Ubuntu/Debian (.deb) and any other Linux (AppImage) are on the
 [Releases page](https://github.com/xmaltrose/adapt/releases). They aren't code-signed yet, so Windows and macOS will
-warn you the first time; each release's notes explain how to get past that.
+warn you the first time; each release's notes explain how to get past that. The macOS builds are made automatically
+and are not tested on a real Mac, so reports from Mac users are especially welcome.
+
+Every release file is built by GitHub Actions from the tagged source, never by hand. You can check where a file came
+from with `gh attestation verify <file> --repo xmaltrose/adapt` or `SHA256SUMS.txt`, or skip the downloads and build
+it yourself (see [Setup](#setup) and `npm run dist:*`).
 
 ### Making a release
 
@@ -210,3 +216,8 @@ macOS `~/Library/Application Support/Adapt`):
 | `resources/mods/` | Bundled mods: `wled-controller`, `stream-scoreboard` |
 | `scripts/` | Build, recording anonymizer |
 | `test/` | vitest: parser on a real (anonymized) session, mod isolation with real workers, WLED end-to-end, display server security |
+
+## License
+
+[MIT](LICENSE). Autodarts is a trademark of its owners; Adapt is an unofficial hobby project and not affiliated with
+them.

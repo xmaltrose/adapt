@@ -73,18 +73,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write     # build attestations
+      attestations: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: files
           merge-multiple: true
-      - run: ls -la files
+      - name: Checksums
+        run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      # Signed proof that each file was built by this workflow from this repo's source at this tag.
+      # Check with: gh attestation verify <file> --repo <owner>/<repo>
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: files/Adapt-*
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'EOF'
-          ⚠️ **Early alpha.** This is an early, unfinished state of Adapt: expect bugs, missing pieces and breaking changes between versions. Back up your settings (Settings → Backup) before updating.
+          ⚠️ **Early alpha.** This is an early, unfinished state of Adapt: expect bugs, missing pieces and breaking changes between versions. Save a backup (Settings → Backup & restore) before updating.
 
           ## Which file do I need?
 
@@ -100,10 +108,16 @@ jobs:
           ## The builds aren't signed yet
 
           - **Windows:** SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
-          - **macOS:** the first time, right-click Adapt in Applications and choose **Open**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal.
+          - **macOS:** the first launch is blocked. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal. The macOS builds are made automatically but are **not tested on a real Mac** by the maintainer; reports are welcome.
           - **AppImage:** make it executable (`chmod +x Adapt-*.AppImage`) and then run it.
 
-          Adapt is an unofficial hobby project and is not affiliated with Autodarts.
+          ## Don't want to trust a downloaded binary?
+
+          - Every file here was built by GitHub Actions from the source at this tag; nothing was built or uploaded by hand. The [workflow](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/release.yml) and its [run log](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) are public.
+          - Check a file came from that build: `gh attestation verify <file> --repo ${{ github.repository }}`, or compare against `SHA256SUMS.txt`.
+          - Or build it yourself (Node ≥ 22.12): `git clone`, `git checkout ${{ github.ref_name }}`, `npm ci`, then `npm run dist:linux`, `dist:win` or `dist:mac`. The installers land in `release/`.
+
+          Adapt is an unofficial hobby project, MIT licensed, and not affiliated with Autodarts.
           EOF
           gh release create "$GITHUB_REF_NAME" files/* \
             --repo "$GITHUB_REPOSITORY" \

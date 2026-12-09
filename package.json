@@ -6,7 +6,7 @@
   "homepage": "https://github.com/xmaltrose/adapt",
   "desktopName": "adapt.desktop",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Adapt contributors",
   "main": "dist/main/index.js",
   "scripts": {
