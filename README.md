@@ -65,8 +65,9 @@ reasoning behind each rule: [`docs/GUIDELINES.md`](docs/GUIDELINES.md).
 
 Installers for Windows, macOS, Ubuntu/Debian (.deb) and any other Linux (AppImage) are on the
 [Releases page](https://github.com/xmaltrose/adapt/releases). They aren't code-signed yet, so Windows and macOS will
-warn you the first time; each release's notes explain how to get past that. The macOS builds are made automatically
-and are not tested on a real Mac, so reports from Mac users are especially welcome.
+warn you the first time; each release's notes explain how to get past that. Adapt is only tested on Linux: the
+Windows and macOS builds are made automatically but haven't been tried on real Windows or Mac machines, so reports
+from Windows and Mac users are especially welcome.
 
 Every release file is built by GitHub Actions from the tagged source, never by hand. You can check where a file came
 from with `gh attestation verify <file> --repo xmaltrose/adapt` or `SHA256SUMS.txt`, or skip the downloads and build

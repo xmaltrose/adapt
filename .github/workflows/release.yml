@@ -94,6 +94,8 @@ jobs:
           cat > notes.md <<'EOF'
           ⚠️ **Early alpha.** This is an early, unfinished state of Adapt: expect bugs, missing pieces and breaking changes between versions. Save a backup (Settings → Backup & restore) before updating.
 
+          🧪 **Only tested on Linux.** The Windows and macOS builds are made automatically but haven't been tried on a real Windows PC or Mac. If something doesn't work there, please open an issue.
+
           ## Which file do I need?
 
           | System | File |
@@ -108,7 +110,7 @@ jobs:
           ## The builds aren't signed yet
 
           - **Windows:** SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
-          - **macOS:** the first launch is blocked. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal. The macOS builds are made automatically but are **not tested on a real Mac** by the maintainer; reports are welcome.
+          - **macOS:** the first launch is blocked. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -cr /Applications/Adapt.app` in Terminal.
           - **AppImage:** make it executable (`chmod +x Adapt-*.AppImage`) and then run it.
 
           ## Don't want to trust a downloaded binary?
