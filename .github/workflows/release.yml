@@ -3,6 +3,8 @@
 # Push a tag like v0.1.0-alpha.1 → checks, builds, and publishes a GitHub *pre-release* with all files.
 # Run it by hand (Actions → Release → Run workflow) → builds only; the files are attached to the run.
 name: Release
+# Without this, GitHub names each run after the latest commit message.
+run-name: ${{ github.ref_type == 'tag' && format('Release {0}', github.ref_name) || format('Test build of {0}', github.ref_name) }}
 
 on:
   push:
@@ -16,8 +18,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -41,8 +43,8 @@ jobs:
           - { os: macos-latest, target: --mac }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -57,7 +59,7 @@ jobs:
         run: npx electron-builder ${{ matrix.target }} --arm64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: adapt-${{ runner.os }}
           if-no-files-found: error
@@ -76,7 +78,7 @@ jobs:
       id-token: write     # build attestations
       attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: files
           merge-multiple: true
@@ -84,7 +86,7 @@ jobs:
         run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       # Signed proof that each file was built by this workflow from this repo's source at this tag.
       # Check with: gh attestation verify <file> --repo <owner>/<repo>
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: files/Adapt-*
       - name: Publish pre-release
