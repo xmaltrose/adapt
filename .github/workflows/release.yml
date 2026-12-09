@@ -91,6 +91,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'EOF'
+          [![License: MIT](https://img.shields.io/badge/license-MIT-3fb6a8?style=flat-square)](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/LICENSE)
+
           ⚠️ **Early alpha.** This is an early, unfinished state of Adapt: expect bugs, missing pieces and breaking changes between versions. Save a backup (Settings → Backup & restore) before updating.
 
           🧪 **Only tested on Linux.** The Windows and macOS builds are made automatically but haven't been tried on a real Windows PC or Mac. If something doesn't work there, please open an issue.
